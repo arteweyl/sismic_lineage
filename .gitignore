@@ -13,3 +13,6 @@ data/
 *.json
 *.parquet
 *.log
+
+# Local agent state
+.agents/
