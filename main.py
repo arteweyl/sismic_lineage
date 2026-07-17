@@ -1,7 +1,7 @@
 import os
 import sys
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from openlineage.client.run import RunState, Dataset
 
 from pipeline.config import PROJECT_DIR, RAW_JSON_PATH, DB_PATH
@@ -21,7 +21,9 @@ def run_etl_pipeline():
     # --- ETAPA 1: Extração ---
     step1_job = "extract_usgs_earthquakes"
     step1_run_id = str(uuid.uuid4())
-    yesterday = (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d')
+    start_time = (
+        datetime.now(timezone.utc) - timedelta(days=1)
+    ).isoformat(timespec="seconds").replace("+00:00", "Z")
     
     inputs_1 = [Dataset(namespace="https://earthquake.usgs.gov", name="/fdsnws/event/1/query")]
     outputs_1 = [Dataset(namespace=f"file://{PROJECT_DIR}", name="data/raw/earthquakes.json")]
@@ -29,7 +31,7 @@ def run_etl_pipeline():
     print("\n[Etapa 1] Baixando dados brutos da USGS...")
     emit_event(RunState.START, step1_run_id, step1_job, inputs_1, outputs_1)
     try:
-        extract_earthquakes(yesterday, RAW_JSON_PATH)
+        extract_earthquakes(start_time, RAW_JSON_PATH)
         emit_event(RunState.COMPLETE, step1_run_id, step1_job, inputs_1, outputs_1)
     except Exception as e:
         print(f"   ❌ Falha na Etapa 1: {e}")
