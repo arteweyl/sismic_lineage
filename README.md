@@ -72,7 +72,7 @@ pip install -r requirements.txt
 Execute o script principal do pipeline:
 
 ```bash
-python sismic_pipeline.py
+python main.py
 ```
 
 O script fará o seguinte fluxo automático:
