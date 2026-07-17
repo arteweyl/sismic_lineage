@@ -12,7 +12,7 @@ O pipeline é composto por 3 tarefas principais (`Jobs`), cada uma registrando s
 
 ```mermaid
 graph LR
-    USGS["API USGS (HTTP)"] -->|extract_usgs_earthquakes| RawJSON["/data/raw/earthquakes.json"]
+    USGS["API USGS (HTTP)"] -->|extract_usgs_earthquakes| RawJSON["data/raw/earthquakes.json"]
     RawJSON -->|transform_and_load_earthquakes| DuckDB["raw_earthquakes (DuckDB Table)"]
     DuckDB -->|generate_daily_metrics| Metrics["daily_metrics (DuckDB Table)"]
 
@@ -76,7 +76,7 @@ python main.py
 ```
 
 O script fará o seguinte fluxo automático:
-1. Conecta-se à API da USGS e baixa os terremotos registrados nas últimas 24 horas (`minmagnitude >= 2.0`).
+1. Conecta-se à API da USGS e baixa os terremotos registrados nas últimas 24 horas, considerando o horário UTC (`minmagnitude >= 2.0`).
 2. Grava os dados brutos no arquivo local `data/raw/earthquakes.json` (emite os eventos de `START` e `COMPLETE` de extração).
 3. Converte a estrutura de GeoJSON para DataFrame e faz a carga no banco local `data/warehouse/earthquakes.db` na tabela `raw_earthquakes` (emite eventos de transformação).
 4. Executa queries analíticas no DuckDB para gerar a tabela `daily_metrics` consolidando o total de terremotos, magnitude média, alertas de tsunami e localização do evento mais forte das últimas 24h (emite eventos de métricas).
@@ -88,4 +88,4 @@ O script fará o seguinte fluxo automático:
 1. Abra seu navegador em [http://localhost:3000](http://localhost:3000).
 2. Selecione o Namespace **`sismic_lineage`** no canto superior esquerdo da tela.
 3. Você verá o grafo de linhagem completo conectando a API da USGS, os arquivos intermediários e as tabelas finais do DuckDB!
-4. Clique em qualquer Job ou Dataset para inspecionar os schemas, histórico de Runs (sucessos/falhas) e a duração das execuções.
+4. Clique em qualquer Job ou Dataset para inspecionar suas entradas e saídas, o histórico de Runs (sucessos/falhas) e a duração das execuções.
